@@ -22,6 +22,7 @@ export interface Cita {
   notas?: string;
   esBloqueo?: boolean; // Para bloqueos personales: Almuerzo, Diligencia, etc.
   creadoEn: string;
+  actualizadoEn?: string;
 }
 
 export interface AbonoFiado {
@@ -56,6 +57,8 @@ export interface Fiado {
   notas?: string;
   abonos?: AbonoFiado[];
   movimientos?: MovimientoFiado[];
+  movimientosEliminados?: string[];
+  actualizadoEn?: string;
 }
 
 export interface ClienteFrecuente {

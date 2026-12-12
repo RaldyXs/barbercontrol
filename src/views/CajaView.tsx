@@ -331,7 +331,7 @@ export const CajaView: React.FC = () => {
                           fiado.saldado ? 'text-zinc-400 line-through' : 'text-amber-900'
                         }`}
                       >
-                        {formatearMonedaRD(fiado.montoRD)}
+                        {formatearMonedaRD(fiado.saldado ? (totalCargado || fiado.montoRD) : fiado.montoRD)}
                       </div>
 
                       <div className="flex items-center justify-end gap-1.5 mt-2 flex-wrap">

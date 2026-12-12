@@ -59,15 +59,10 @@ export class ErrorBoundary extends Component<Props, State> {
               </button>
 
               <button
-                onClick={async () => {
+                onClick={() => {
                   try {
                     localStorage.clear();
                     sessionStorage.clear();
-                    await fetch('/api/agenda', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ reset: true }),
-                    }).catch(() => {});
                   } catch {
                     // ignore
                   }

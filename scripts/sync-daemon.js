@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mergeAgendaPayloads, hayCambiosRespectoABase } from '../shared/agendaMerge.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,9 +51,10 @@ function leerDBLocal() {
 function guardarDBLocal(datos) {
   try {
     const jsonStr = JSON.stringify(datos, null, 2);
-    fs.writeFileSync(DB_FILE, jsonStr, 'utf-8');
+    const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, jsonStr, 'utf-8');
+    fs.renameSync(tmpFile, DB_FILE);
 
-    // Generar respaldo histórico diario
     const hoy = new Date().toISOString().split('T')[0];
     const backupFile = path.join(BACKUPS_DIR, `agenda-backup-${hoy}.json`);
     fs.writeFileSync(backupFile, jsonStr, 'utf-8');
@@ -122,69 +124,14 @@ export async function sincronizar() {
       return;
     }
 
-    // CASO 2: Si Render tiene información, fusionar con la copia de Linux
+    // CASO 2: Si Render tiene información, fusionar con la copia de Linux usando conciliador único
     if (serverData && !serverData.empty) {
-      // 1. Unificar citas eliminadas (tombstones)
-      const eliminadasSet = new Set([
-        ...(Array.isArray(localData?.citasEliminadas) ? localData.citasEliminadas : []),
-        ...(Array.isArray(serverData.citasEliminadas) ? serverData.citasEliminadas : []),
-      ]);
+      const merged = mergeAgendaPayloads(serverData, localData, { prefer: 'base' });
 
-      // 2. Unificar citas por ID (la versión más reciente gana)
-      const citasMap = new Map();
-      (Array.isArray(serverData.citas) ? serverData.citas : []).forEach((c) => {
-        if (c && c.id && !eliminadasSet.has(c.id)) {
-          citasMap.set(c.id, c);
-        }
-      });
-
-      (Array.isArray(localData?.citas) ? localData.citas : []).forEach((c) => {
-        if (c && c.id && !eliminadasSet.has(c.id)) {
-          if (!citasMap.has(c.id)) {
-            citasMap.set(c.id, c);
-          } else {
-            const serverCita = citasMap.get(c.id);
-            const timeServer = serverCita?.creadoEn ? Date.parse(serverCita.creadoEn) : 0;
-            const timeLocal = c?.creadoEn ? Date.parse(c.creadoEn) : 0;
-            citasMap.set(c.id, timeLocal >= timeServer ? c : serverCita);
-          }
-        }
-      });
-
-      // 3. Unificar fiados por ID
-      const fiadosMap = new Map();
-      (Array.isArray(serverData.fiados) ? serverData.fiados : []).forEach((f) => {
-        if (f && f.id) fiadosMap.set(f.id, f);
-      });
-      (Array.isArray(localData?.fiados) ? localData.fiados : []).forEach((f) => {
-        if (f && f.id && !fiadosMap.has(f.id)) {
-          fiadosMap.set(f.id, f);
-        }
-      });
-
-      // 4. Servicios (conservar los de Render si están personalizados)
-      const servicios =
-        Array.isArray(serverData.servicios) && serverData.servicios.length > 0
-          ? serverData.servicios
-          : localData?.servicios || [];
-
-      const merged = {
-        version: serverData.version || localData?.version || '1.0',
-        fechaRespaldo: new Date().toISOString(),
-        citas: Array.from(citasMap.values()),
-        servicios,
-        fiados: Array.from(fiadosMap.values()),
-        citasEliminadas: Array.from(eliminadasSet).slice(-500),
-      };
-
-      // Guardar en el disco físico de Linux
       guardarDBLocal(merged);
 
-      // Si Linux tenía citas locales que no estaban en Render, actualizamos Render también
-      const serverCitasCount = serverData.citas?.length || 0;
-      const mergedCitasCount = merged.citas.length;
-      if (mergedCitasCount > serverCitasCount) {
-        log(`Sincronizando ${mergedCitasCount - serverCitasCount} cita(s) locales hacia Render...`);
+      if (hayCambiosRespectoABase(serverData, merged)) {
+        log('Sincronizando novedades locales (citas/fiados/lápidas) hacia Render...');
         await pushRenderAgenda(merged);
       }
 

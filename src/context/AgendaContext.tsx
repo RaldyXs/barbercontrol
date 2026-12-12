@@ -6,7 +6,6 @@ import {
   VistaActiva,
   ResumenCaja,
   Fiado,
-  AbonoFiado,
   MovimientoFiado,
   AgendaContextType,
 } from '../types';
@@ -16,6 +15,7 @@ import {
   normalizarTexto,
   obtenerMovimientosFiado,
 } from '../utils/formatters';
+import { normalizarFiado } from '../../shared/agendaMerge';
 import { IAgendaStorage } from '../services/storage.interface';
 import { defaultStorage } from '../services/httpAgendaStorage';
 import { CajaCalculator } from '../services/cajaCalculator';
@@ -23,9 +23,13 @@ import { ClienteService } from '../services/clienteService';
 
 const AgendaContext = createContext<AgendaContextType | undefined>(undefined);
 
+function generarIdUnico(prefijo: string): string {
+  return `${prefijo}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 interface AgendaProviderProps {
   children: React.ReactNode;
-  storage?: IAgendaStorage; // Inversión de Dependencias (DIP)
+  storage?: IAgendaStorage;
 }
 
 /**
@@ -73,7 +77,10 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
   const [cargandoServidor, setCargandoServidor] = useState<boolean>(true);
   const [guardandoServidor, setGuardandoServidor] = useState<boolean>(false);
 
-  // Guardado persistente delegado a la abstracción de almacenamiento (DIP & SRP)
+  const inicializado = useRef(false);
+  // Solo dispara auto-guardado POST cuando hubo una edición real del usuario (nunca al solo abrir la app)
+  const hayCambiosLocales = useRef(false);
+
   const persistirDatos = async (
     citasActuales: Cita[],
     serviciosActuales: Servicio[],
@@ -103,7 +110,6 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
   };
 
   // Carga inicial delegada al servicio de almacenamiento
-  const inicializado = useRef(false);
   useEffect(() => {
     let activo = true;
     const cargarDatos = async () => {
@@ -111,13 +117,13 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
         setCargandoServidor(true);
         const data = await storage.cargar();
         if (activo && data) {
+          // No marcar hayCambiosLocales para evitar POST innecesario tras leer del servidor
           if (Array.isArray(data.citas)) setCitas(data.citas);
           if (Array.isArray(data.servicios) && data.servicios.length > 0) {
             setServicios(data.servicios);
           }
           if (Array.isArray(data.fiados)) setFiados(data.fiados);
         } else if (activo && !data) {
-          // Si el servidor falló (ej. error 520 de Cloudflare o timeout), NO borrar citas
           console.warn('[AgendaContext] Servidor no respondió, manteniendo datos locales protegidos.');
         }
       } catch (err) {
@@ -136,11 +142,12 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
     };
   }, [storage]);
 
-  // Guardado automático debounced (400ms) al haber cambios
+  // Guardado automático debounced (400ms) únicamente si hay ediciones locales del usuario
   useEffect(() => {
-    if (!inicializado.current) return;
+    if (!inicializado.current || !hayCambiosLocales.current) return;
 
     const timer = setTimeout(() => {
+      hayCambiosLocales.current = false;
       persistirDatos(citas, servicios, fiados);
     }, 400);
 
@@ -151,10 +158,10 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
   useEffect(() => {
     let montado = true;
     const reSincronizar = async () => {
-      if (!inicializado.current) return;
+      if (!inicializado.current || hayCambiosLocales.current) return;
       try {
         const data = await storage.cargar();
-        if (montado && data) {
+        if (montado && data && !hayCambiosLocales.current) {
           if (Array.isArray(data.citas)) setCitas(data.citas);
           if (Array.isArray(data.fiados)) setFiados(data.fiados);
           if (Array.isArray(data.servicios) && data.servicios.length > 0) {
@@ -183,36 +190,45 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
     };
   }, [storage]);
 
-  // SRP: Delegar análisis de clientes frecuentes a ClienteService
   const clientesFrecuentes = useMemo(() => {
     return ClienteService.derivarClientesFrecuentes(citas);
   }, [citas]);
 
-  // SRP & OCP: Delegar cálculo de caja a CajaCalculator
   const getResumenCaja = (fecha = fechaSeleccionada): ResumenCaja => {
     return CajaCalculator.calcular(citas, servicios, fecha);
   };
 
   // --- Operaciones de Citas (ICitasOperations) ---
   const cambiarEstadoCita = (citaId: string, nuevoEstado: EstadoCita) => {
+    hayCambiosLocales.current = true;
+    const isoNow = new Date().toISOString();
     setCitas((prev) =>
-      prev.map((c) => (c.id === citaId ? { ...c, estado: nuevoEstado } : c))
+      prev.map((c) =>
+        c.id === citaId ? { ...c, estado: nuevoEstado, actualizadoEn: isoNow } : c
+      )
     );
   };
 
   const agregarCita = (nuevaCita: Omit<Cita, 'id' | 'creadoEn'>) => {
+    hayCambiosLocales.current = true;
+    const isoNow = new Date().toISOString();
     const citaCreada: Cita = {
       ...nuevaCita,
-      id: 'cita-' + Date.now(),
-      creadoEn: new Date().toISOString(),
+      id: generarIdUnico('cita'),
+      creadoEn: isoNow,
+      actualizadoEn: isoNow,
     };
     setCitas((prev) => [...prev, citaCreada]);
   };
 
   const reprogramarCita = (citaId: string, nuevaFecha: string, nuevaHora: string) => {
+    hayCambiosLocales.current = true;
+    const isoNow = new Date().toISOString();
     setCitas((prev) =>
       prev.map((c) =>
-        c.id === citaId ? { ...c, fecha: nuevaFecha, hora: nuevaHora } : c
+        c.id === citaId
+          ? { ...c, fecha: nuevaFecha, hora: nuevaHora, actualizadoEn: isoNow }
+          : c
       )
     );
   };
@@ -229,6 +245,7 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
       }
     } catch (_) {}
 
+    hayCambiosLocales.current = false;
     setCitas((prev) => {
       const actualizadas = prev.filter((c) => c.id !== citaId);
       persistirDatos(actualizadas, servicios, fiados);
@@ -238,41 +255,41 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
 
   // --- Operaciones de Servicios (IServiciosOperations) ---
   const agregarServicio = (nuevoServicio: Omit<Servicio, 'id'>) => {
+    hayCambiosLocales.current = true;
     const servicioCreado: Servicio = {
       ...nuevoServicio,
-      id: 'srv-' + Date.now(),
+      id: generarIdUnico('srv'),
     };
     setServicios((prev) => [...prev, servicioCreado]);
   };
 
   const actualizarServicio = (servicioActualizado: Servicio) => {
+    hayCambiosLocales.current = true;
     setServicios((prev) =>
       prev.map((s) => (s.id === servicioActualizado.id ? servicioActualizado : s))
     );
   };
 
   const eliminarServicio = (servicioId: string) => {
+    hayCambiosLocales.current = true;
     setServicios((prev) => prev.filter((s) => s.id !== servicioId));
   };
 
   // --- Operaciones de Fiados (IFiadosOperations) ---
   const agregarFiado = (nuevoFiado: Omit<Fiado, 'id'>) => {
+    hayCambiosLocales.current = true;
     const nombreNormalizado = normalizarTexto(nuevoFiado.clienteNombre);
     const montoASumar = Number(nuevoFiado.montoRD) || 0;
-    const hoy = getFechaHoyLocal();
+    const hoy = nuevoFiado.fecha || getFechaHoyLocal();
     const isoNow = new Date().toISOString();
 
     setFiados((prev) => {
-      // Buscar si el cliente ya tiene una cuenta activa (pendiente / no saldada)
       const indexExistente = prev.findIndex(
         (f) => !f.saldado && normalizarTexto(f.clienteNombre) === nombreNormalizado
       );
 
       if (indexExistente !== -1) {
-        // Sumar al saldo de la cuenta existente en vez de crear una duplicada
         const existente = prev[indexExistente];
-        const totalAbonado = existente.abonos?.reduce((sum, a) => sum + (a.montoRD || 0), 0) || 0;
-        const montoOriginalPrevio = existente.montoOriginalRD ?? (existente.montoRD + totalAbonado);
 
         const conceptoUnificado =
           existente.concepto && nuevoFiado.concepto && existente.concepto !== nuevoFiado.concepto
@@ -285,7 +302,7 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
 
         const movsPrevios = obtenerMovimientosFiado(existente);
         const nuevoMovimientoCargo: MovimientoFiado = {
-          id: 'cargo-' + Date.now(),
+          id: generarIdUnico('cargo'),
           tipo: 'cargo',
           montoRD: montoASumar,
           concepto: nuevoFiado.concepto || 'Corte sumado',
@@ -294,26 +311,24 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
           notas: nuevoFiado.notas?.trim() || undefined,
         };
 
-        const fiadoActualizado: Fiado = {
+        const fiadoActualizado = normalizarFiado({
           ...existente,
-          montoRD: existente.montoRD + montoASumar,
-          montoOriginalRD: montoOriginalPrevio + montoASumar,
           concepto: conceptoUnificado,
           notas: notasUnificadas || undefined,
           clienteTelefono: nuevoFiado.clienteTelefono || existente.clienteTelefono,
           saldado: false,
           movimientos: [...movsPrevios, nuevoMovimientoCargo],
-        };
+          actualizadoEn: isoNow,
+        });
 
         const nuevaLista = [...prev];
         nuevaLista[indexExistente] = fiadoActualizado;
         return nuevaLista;
       }
 
-      // Si no existe cuenta activa previa, crear nueva con su cargo inicial
-      const idFiado = 'fiado-' + Date.now();
+      const idFiado = generarIdUnico('fiado');
       const movimientoInicial: MovimientoFiado = {
-        id: 'cargo-init-' + Date.now(),
+        id: generarIdUnico('cargo-init'),
         tipo: 'cargo',
         montoRD: montoASumar,
         concepto: nuevoFiado.concepto || 'Apertura de cuenta',
@@ -322,20 +337,82 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
         notas: nuevoFiado.notas?.trim() || undefined,
       };
 
-      const fiadoCreado: Fiado = {
+      const fiadoCreado = normalizarFiado({
         ...nuevoFiado,
         id: idFiado,
+        fecha: hoy,
         montoRD: montoASumar,
         montoOriginalRD: nuevoFiado.montoOriginalRD ?? montoASumar,
         movimientos: [movimientoInicial],
-      };
+        actualizadoEn: isoNow,
+      });
       return [fiadoCreado, ...prev];
     });
   };
 
   const toggleSaldarFiado = (fiadoId: string) => {
+    hayCambiosLocales.current = true;
+    const hoy = getFechaHoyLocal();
+    const isoNow = new Date().toISOString();
+
     setFiados((prev) =>
-      prev.map((f) => (f.id === fiadoId ? { ...f, saldado: !f.saldado } : f))
+      prev.map((f) => {
+        if (f.id !== fiadoId) return f;
+        const movs = obtenerMovimientosFiado(f);
+
+        if (!f.saldado) {
+          // Cobrar cuenta completa: registrar abono de liquidación para cuadrar historial y montoRD = 0
+          const totalCargos = movs
+            .filter((m) => m.tipo === 'cargo')
+            .reduce((sum, c) => sum + (Number(c.montoRD) || 0), 0);
+          const totalAbonos = movs
+            .filter((m) => m.tipo === 'abono')
+            .reduce((sum, a) => sum + (Number(a.montoRD) || 0), 0);
+          const saldoPendiente = Math.max(0, totalCargos - totalAbonos);
+
+          if (saldoPendiente > 0) {
+            const abonoSaldo: MovimientoFiado = {
+              id: generarIdUnico('abono-saldo'),
+              tipo: 'abono',
+              montoRD: saldoPendiente,
+              fecha: hoy,
+              creadoEn: isoNow,
+              notas: 'Saldado completo',
+            };
+            return normalizarFiado({
+              ...f,
+              saldado: true,
+              movimientos: [...movs, abonoSaldo],
+              actualizadoEn: isoNow,
+            });
+          }
+
+          return normalizarFiado({
+            ...f,
+            saldado: true,
+            movimientos: movs,
+            actualizadoEn: isoNow,
+          });
+        }
+
+        // Reabrir cuenta: quitar movimientos automáticos 'abono-saldo-*' usando tombstones
+        const saldoIds = movs
+          .filter((m) => m.tipo === 'abono' && m.id.startsWith('abono-saldo-'))
+          .map((m) => m.id);
+        const eliminados = Array.from(
+          new Set([...(f.movimientosEliminados || []), ...saldoIds])
+        );
+        const movsFiltrados = movs.filter((m) => !saldoIds.includes(m.id));
+
+        return normalizarFiado({
+          ...f,
+          saldado: false,
+          movimientos: movsFiltrados,
+          abonos: (f.abonos || []).filter((a) => !saldoIds.includes(a.id)),
+          movimientosEliminados: eliminados,
+          actualizadoEn: isoNow,
+        });
+      })
     );
   };
 
@@ -351,7 +428,12 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
       }
     } catch (_) {}
 
-    setFiados((prev) => prev.filter((f) => f.id !== fiadoId));
+    hayCambiosLocales.current = false;
+    setFiados((prev) => {
+      const actualizados = prev.filter((f) => f.id !== fiadoId);
+      persistirDatos(citas, servicios, actualizados);
+      return actualizados;
+    });
   };
 
   const abonarFiado = (
@@ -361,26 +443,17 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
     notas?: string
   ) => {
     if (montoAbono <= 0) return;
+    hayCambiosLocales.current = true;
+    const fechaActual = fechaAbono || getFechaHoyLocal();
+    const isoNow = new Date().toISOString();
+
     setFiados((prev) =>
       prev.map((f) => {
         if (f.id !== fiadoId) return f;
 
-        const totalAbonadoPrevio = f.abonos?.reduce((acc, a) => acc + (a.montoRD || 0), 0) || 0;
-        const montoOriginal = f.montoOriginalRD ?? (f.montoRD + totalAbonadoPrevio);
-        const fechaActual = fechaAbono || getFechaHoyLocal();
-        const isoNow = new Date().toISOString();
-        const abonoId = 'abono-' + Date.now();
-
-        const nuevoAbono: AbonoFiado = {
-          id: abonoId,
-          montoRD: montoAbono,
-          fecha: fechaActual,
-          creadoEn: isoNow,
-          notas: notas?.trim() || undefined,
-        };
-
+        const movsPrevios = obtenerMovimientosFiado(f);
         const nuevoMovimientoAbono: MovimientoFiado = {
-          id: abonoId,
+          id: generarIdUnico('abono'),
           tipo: 'abono',
           montoRD: montoAbono,
           fecha: fechaActual,
@@ -388,47 +461,41 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
           notas: notas?.trim() || undefined,
         };
 
-        const movsPrevios = obtenerMovimientosFiado(f);
-        const abonosActuales = f.abonos ? [...f.abonos, nuevoAbono] : [nuevoAbono];
-        const nuevoMontoRD = Math.max(0, f.montoRD - montoAbono);
-        const estaSaldado = nuevoMontoRD === 0;
-
-        return {
+        return normalizarFiado({
           ...f,
-          montoOriginalRD: montoOriginal,
-          montoRD: nuevoMontoRD,
-          saldado: estaSaldado,
-          abonos: abonosActuales,
           movimientos: [...movsPrevios, nuevoMovimientoAbono],
-        };
+          actualizadoEn: isoNow,
+        });
       })
     );
   };
 
   const eliminarAbono = (fiadoId: string, abonoId: string) => {
+    hayCambiosLocales.current = true;
+    const isoNow = new Date().toISOString();
+
     setFiados((prev) =>
       prev.map((f) => {
         if (f.id !== fiadoId) return f;
 
-        const abonoAEliminar =
-          f.abonos?.find((a) => a.id === abonoId) ||
-          f.movimientos?.find((m) => m.id === abonoId && m.tipo === 'abono');
-        if (!abonoAEliminar) return f;
-
-        const abonosFiltrados = (f.abonos || []).filter((a) => a.id !== abonoId);
         const movsActuales = obtenerMovimientosFiado(f);
+        const existe = movsActuales.some((m) => m.id === abonoId && m.tipo === 'abono');
+        if (!existe) return f;
+
+        const eliminados = Array.from(
+          new Set([...(f.movimientosEliminados || []), abonoId])
+        );
         const movsFiltrados = movsActuales.filter((m) => m.id !== abonoId);
+        const abonosFiltrados = (f.abonos || []).filter((a) => a.id !== abonoId);
 
-        const nuevoMontoRD = f.montoRD + abonoAEliminar.montoRD;
-        const estaSaldado = nuevoMontoRD === 0;
-
-        return {
+        return normalizarFiado({
           ...f,
-          montoRD: nuevoMontoRD,
-          saldado: estaSaldado,
+          saldado: false,
           abonos: abonosFiltrados,
           movimientos: movsFiltrados,
-        };
+          movimientosEliminados: eliminados,
+          actualizadoEn: isoNow,
+        });
       })
     );
   };
@@ -457,10 +524,14 @@ export const AgendaProvider: React.FC<AgendaProviderProps> = ({
     try {
       const data = JSON.parse(contenidoJSON);
       if (Array.isArray(data.citas) && Array.isArray(data.servicios)) {
+        const fiadosNorm = Array.isArray(data.fiados)
+          ? data.fiados.map((f: Fiado) => normalizarFiado(f))
+          : [];
+        hayCambiosLocales.current = false;
         setCitas(data.citas);
         setServicios(data.servicios);
-        if (Array.isArray(data.fiados)) setFiados(data.fiados);
-        persistirDatos(data.citas, data.servicios, data.fiados || []);
+        setFiados(fiadosNorm);
+        persistirDatos(data.citas, data.servicios, fiadosNorm);
         return true;
       }
       return false;

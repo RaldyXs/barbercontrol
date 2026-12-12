@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAgenda } from '../context/AgendaContext';
 import { Servicio } from '../types';
 import { formatearMonedaRD } from '../utils/formatters';
@@ -10,6 +10,8 @@ import {
   X,
   Scissors,
   Clock,
+  Download,
+  Upload,
 } from 'lucide-react';
 
 export const ServiciosView: React.FC = () => {
@@ -18,7 +20,24 @@ export const ServiciosView: React.FC = () => {
     agregarServicio,
     actualizarServicio,
     eliminarServicio,
+    exportarRespaldoJSON,
+    importarRespaldoJSON,
   } = useAgenda();
+
+  const [modoBD, setModoBD] = useState<'postgres' | 'json-file' | null>(null);
+  const [mensajeRespaldo, setMensajeRespaldo] = useState<string | null>(null);
+  const inputFileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    fetch('/api/health?_t=' + Date.now())
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && (d.persistence === 'postgres' || d.persistence === 'json-file')) {
+          setModoBD(d.persistence);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [servicioEditando, setServicioEditando] = useState<Servicio | null>(null);
@@ -148,16 +167,73 @@ export const ServiciosView: React.FC = () => {
         ))}
       </div>
 
-      {/* Pie de configuración del servidor */}
-      <div className="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-sm space-y-2.5 mt-6">
+      {/* Pie de configuración del servidor y Respaldos */}
+      <div className="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-sm space-y-3 mt-6">
         <div className="flex items-center justify-between text-xs text-zinc-500">
-          <span className="font-semibold text-zinc-700">Alojamiento</span>
-          <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-            Servidor Host Activo ✓
-          </span>
+          <span className="font-semibold text-zinc-700">Base de Datos</span>
+          {modoBD === 'postgres' ? (
+            <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              PostgreSQL Persistente ✓
+            </span>
+          ) : modoBD === 'json-file' ? (
+            <span className="text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+              Archivo Local (Modo Temporal)
+            </span>
+          ) : (
+            <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              Servidor Host Activo ✓
+            </span>
+          )}
         </div>
 
+        <div className="pt-2 border-t border-stone-100 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={exportarRespaldoJSON}
+            className="flex-1 bg-stone-100 hover:bg-stone-200 text-zinc-800 font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-amber-800" />
+            <span>Descargar Copia</span>
+          </button>
 
+          <button
+            type="button"
+            onClick={() => inputFileRef.current?.click()}
+            className="flex-1 bg-stone-100 hover:bg-stone-200 text-zinc-800 font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5 text-amber-800" />
+            <span>Restaurar Copia</span>
+          </button>
+
+          <input
+            ref={inputFileRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                const ok = importarRespaldoJSON(String(reader.result || ''));
+                setMensajeRespaldo(
+                  ok
+                    ? 'Respaldo restaurado y sincronizado correctamente.'
+                    : 'El archivo seleccionado no es un respaldo válido.'
+                );
+                setTimeout(() => setMensajeRespaldo(null), 4000);
+              };
+              reader.readAsText(file);
+              e.target.value = '';
+            }}
+          />
+        </div>
+
+        {mensajeRespaldo && (
+          <p className="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-center">
+            {mensajeRespaldo}
+          </p>
+        )}
       </div>
 
       {/* Modal Crear / Editar Servicio */}

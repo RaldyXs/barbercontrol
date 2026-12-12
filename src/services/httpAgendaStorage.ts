@@ -1,18 +1,23 @@
 import { IAgendaStorage } from './storage.interface';
 import { RespaldoCompleto, Cita, Fiado } from '../types';
+import {
+  mergeAgendaPayloads,
+  normalizarFiado,
+  hayCambiosRespectoABase,
+} from '../../shared/agendaMerge';
 
 const LOCAL_STORAGE_KEY = 'barbercontrol_agenda_v1';
 const ELIMINADAS_STORAGE_KEY = 'barbercontrol_citas_eliminadas_v1';
 const FIADOS_ELIMINADOS_STORAGE_KEY = 'barbercontrol_fiados_eliminados_v1';
 const PENDING_SYNC_KEY = 'barbercontrol_pending_sync';
+const SERVER_FETCH_TIMEOUT_MS = 20000;
 
 /**
  * Almacenamiento Híbrido Resiliente (Offline-First + Cloud Sync + Tombstones)
  * Principio SOLID (SRP & DIP):
  * 1. Persistencia dual inmediata: guarda en teléfono (localStorage) y replica en nube (/api/agenda).
- * 2. Cero resurrección de citas y fiados: utiliza Tombstones (IDs eliminados) para que los registros borrados
- *    o fusionados NUNCA vuelvan a aparecer al recargar la página o sincronizar con el servidor.
- * 3. Auto-recuperación: si el servidor de Render se reinicia, restaura citas válidas del teléfono.
+ * 2. Conciliación atómica sin pérdidas: usa mergeAgendaPayloads (unión por movimientos + actualizadoEn).
+ * 3. Recuperación pendiente: si falla una subida, PENDING_SYNC_KEY se reconcilia y reenvía al reconectar.
  */
 export class HttpAgendaStorage implements IAgendaStorage {
   private endpoint: string;
@@ -21,9 +26,6 @@ export class HttpAgendaStorage implements IAgendaStorage {
     this.endpoint = endpoint;
   }
 
-  /**
-   * Obtiene el conjunto de IDs de citas eliminadas intencionalmente por el usuario
-   */
   private getEliminadas(): Set<string> {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return new Set();
@@ -36,26 +38,17 @@ export class HttpAgendaStorage implements IAgendaStorage {
     }
   }
 
-  /**
-   * Registra IDs de citas como eliminadas permanentemente
-   */
   private registrarEliminadas(ids: string[]): void {
     try {
       if (typeof window === 'undefined' || !window.localStorage || ids.length === 0) return;
       const set = this.getEliminadas();
       ids.forEach((id) => set.add(id));
-      window.localStorage.setItem(
-        ELIMINADAS_STORAGE_KEY,
-        JSON.stringify(Array.from(set))
-      );
+      window.localStorage.setItem(ELIMINADAS_STORAGE_KEY, JSON.stringify(Array.from(set)));
     } catch (e) {
       console.warn('[HttpAgendaStorage] Error guardando IDs eliminados:', e);
     }
   }
 
-  /**
-   * Obtiene el conjunto de IDs de fiados eliminados o fusionados intencionalmente
-   */
   private getFiadosEliminados(): Set<string> {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return new Set();
@@ -68,21 +61,35 @@ export class HttpAgendaStorage implements IAgendaStorage {
     }
   }
 
-  /**
-   * Registra IDs de fiados como eliminados o fusionados permanentemente
-   */
   public registrarFiadosEliminados(ids: string[]): void {
     try {
       if (typeof window === 'undefined' || !window.localStorage || ids.length === 0) return;
       const set = this.getFiadosEliminados();
       ids.forEach((id) => set.add(id));
-      window.localStorage.setItem(
-        FIADOS_ELIMINADOS_STORAGE_KEY,
-        JSON.stringify(Array.from(set))
-      );
+      window.localStorage.setItem(FIADOS_ELIMINADOS_STORAGE_KEY, JSON.stringify(Array.from(set)));
     } catch (e) {
       console.warn('[HttpAgendaStorage] Error guardando IDs fiados eliminados:', e);
     }
+  }
+
+  private hasPendingSync(): boolean {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return false;
+      return window.localStorage.getItem(PENDING_SYNC_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  private setPendingSync(pending: boolean): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      if (pending) {
+        window.localStorage.setItem(PENDING_SYNC_KEY, 'true');
+      } else {
+        window.localStorage.removeItem(PENDING_SYNC_KEY);
+      }
+    } catch (_) {}
   }
 
   /**
@@ -101,9 +108,9 @@ export class HttpAgendaStorage implements IAgendaStorage {
       const citasLimpias = (Array.isArray(parsed.citas) ? parsed.citas : []).filter(
         (c: Cita) => c && c.id && !eliminadas.has(c.id)
       );
-      const fiadosLimpios = (Array.isArray(parsed.fiados) ? parsed.fiados : []).filter(
-        (f: Fiado) => f && f.id && !fiadosEliminados.has(f.id)
-      );
+      const fiadosLimpios = (Array.isArray(parsed.fiados) ? parsed.fiados : [])
+        .filter((f: Fiado) => f && f.id && !fiadosEliminados.has(f.id))
+        .map((f: Fiado) => normalizarFiado(f));
 
       return {
         version: parsed.version || '1.0',
@@ -111,6 +118,8 @@ export class HttpAgendaStorage implements IAgendaStorage {
         citas: citasLimpias,
         servicios: Array.isArray(parsed.servicios) ? parsed.servicios : [],
         fiados: fiadosLimpios,
+        citasEliminadas: Array.from(eliminadas),
+        fiadosEliminados: Array.from(fiadosEliminados),
       };
     } catch (e) {
       console.warn('[HttpAgendaStorage] Error leyendo de almacenamiento local:', e);
@@ -118,9 +127,6 @@ export class HttpAgendaStorage implements IAgendaStorage {
     }
   }
 
-  /**
-   * Guarda de forma síncrona en el almacenamiento seguro del teléfono (0ms latencia)
-   */
   private guardarEnLocalStorage(datos: RespaldoCompleto): void {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -133,16 +139,17 @@ export class HttpAgendaStorage implements IAgendaStorage {
 
   /**
    * Carga datos unificando la memoria local del teléfono y el servidor en la nube.
-   * Une inteligentemente citas entre el acceso directo y el navegador respetando citas eliminadas.
    */
   async cargar(): Promise<RespaldoCompleto | null> {
     const localData = this.leerDeLocalStorage();
-    let eliminadas = this.getEliminadas();
+    const pendingSync = this.hasPendingSync();
 
     try {
-      // Timeout de 3.5 segundos: si Cloudflare o Render tardan, mostrar datos del teléfono de inmediato
+      // Timeout generoso de 20s: la UI ya cargó en 0ms desde localStorage, así no aborta en cold starts de Render
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 3500) : null;
+      const timeoutId = controller
+        ? setTimeout(() => controller.abort(), SERVER_FETCH_TIMEOUT_MS)
+        : null;
 
       const resp = await fetch(`${this.endpoint}?_t=${Date.now()}`, {
         cache: 'no-store',
@@ -161,21 +168,20 @@ export class HttpAgendaStorage implements IAgendaStorage {
             console.log(
               '[HttpAgendaStorage] Servidor vacío detectado. Restaurando datos protegidos del teléfono...'
             );
-            this.guardarEnServidor(localData).catch(() => {});
+            const ok = await this.guardarEnServidor(localData);
+            this.setPendingSync(!ok);
             return localData;
           }
+          return null;
         }
 
         // Si el servidor respondió con datos
-        // Si el servidor respondió con datos
         if (serverData && !serverData.empty) {
-          // 1. Sincronizar lápidas (tombstones): si otra pestaña o acceso directo eliminó una cita o fiado, registrarlo
           const serverEliminadas = Array.isArray(serverData.citasEliminadas)
             ? serverData.citasEliminadas
             : [];
           if (serverEliminadas.length > 0) {
             this.registrarEliminadas(serverEliminadas);
-            eliminadas = this.getEliminadas();
           }
 
           const serverFiadosEliminados = Array.isArray(serverData.fiadosEliminados)
@@ -184,59 +190,40 @@ export class HttpAgendaStorage implements IAgendaStorage {
           if (serverFiadosEliminados.length > 0) {
             this.registrarFiadosEliminados(serverFiadosEliminados);
           }
+
+          const eliminadas = this.getEliminadas();
           const fiadosEliminados = this.getFiadosEliminados();
 
-          const rawServerCitas: Cita[] = Array.isArray(serverData.citas) ? serverData.citas : [];
-          const serverCitas = rawServerCitas.filter((c) => c && c.id && !eliminadas.has(c.id));
-          const rawServerFiados: Fiado[] = Array.isArray(serverData.fiados) ? serverData.fiados : [];
-          const serverFiados = rawServerFiados.filter((f) => f && f.id && !fiadosEliminados.has(f.id));
-          const serverServicios = Array.isArray(serverData.servicios) ? serverData.servicios : [];
-
-          // 2. Fusión unificada por ID para mantener sincronizados el acceso directo y Safari:
-          const citasMap = new Map<string, Cita>();
-          serverCitas.forEach((c) => {
-            if (c && c.id && !eliminadas.has(c.id)) {
-              citasMap.set(c.id, c);
-            }
-          });
-
-          (localData?.citas || []).forEach((c) => {
-            if (c && c.id && !eliminadas.has(c.id)) {
-              if (!citasMap.has(c.id)) {
-                citasMap.set(c.id, c);
-              } else {
-                const s = citasMap.get(c.id)!;
-                const timeServer = s.creadoEn ? Date.parse(s.creadoEn) : 0;
-                const timeLocal = c.creadoEn ? Date.parse(c.creadoEn) : 0;
-                citasMap.set(c.id, timeLocal >= timeServer ? c : s);
+          const localConLapidas: RespaldoCompleto | null = localData
+            ? {
+                ...localData,
+                citasEliminadas: Array.from(eliminadas),
+                fiadosEliminados: Array.from(fiadosEliminados),
               }
-            }
-          });
+            : null;
 
-          // 3. Fusión de fiados
-          const fiadosMap = new Map<string, Fiado>();
-          serverFiados.forEach((f) => {
-            if (f && f.id && !fiadosEliminados.has(f.id)) {
-              fiadosMap.set(f.id, f);
-            }
-          });
-          (localData?.fiados || []).forEach((f) => {
-            if (f && f.id && !fiadosEliminados.has(f.id) && !fiadosMap.has(f.id)) {
-              fiadosMap.set(f.id, f);
-            }
-          });
-
-          const resultado: RespaldoCompleto = {
+          const serverConLapidas: RespaldoCompleto = {
             version: serverData.version || '1.0',
-            fechaRespaldo: new Date().toISOString(),
-            citas: Array.from(citasMap.values()),
-            servicios: serverServicios.length > 0 ? serverServicios : (localData?.servicios || []),
-            fiados: Array.from(fiadosMap.values()),
-            citasEliminadas: Array.from(eliminadas).slice(-500),
-            fiadosEliminados: Array.from(fiadosEliminados).slice(-500),
+            fechaRespaldo: serverData.fechaRespaldo || new Date().toISOString(),
+            citas: Array.isArray(serverData.citas) ? serverData.citas : [],
+            servicios: Array.isArray(serverData.servicios) ? serverData.servicios : [],
+            fiados: Array.isArray(serverData.fiados) ? serverData.fiados : [],
+            citasEliminadas: Array.from(eliminadas),
+            fiadosEliminados: Array.from(fiadosEliminados),
           };
 
+          const resultado = mergeAgendaPayloads(serverConLapidas, localConLapidas, {
+            prefer: pendingSync ? 'incoming' : 'base',
+          });
+
           this.guardarEnLocalStorage(resultado);
+
+          // Subir al servidor solo si había cambios locales pendientes o novedades que sanan un reinicio
+          if (pendingSync || hayCambiosRespectoABase(serverData, resultado)) {
+            const ok = await this.guardarEnServidor(resultado);
+            this.setPendingSync(!ok);
+          }
+
           return resultado;
         }
       }
@@ -258,7 +245,6 @@ export class HttpAgendaStorage implements IAgendaStorage {
    * Guarda inmediatamente en el teléfono y luego replica en el servidor en la nube
    */
   async guardar(datos: RespaldoCompleto): Promise<boolean> {
-    // 1. Detectar si alguna cita o fiado fue eliminado respecto a la versión anterior en caché
     try {
       const previo = this.leerDeLocalStorage();
       if (previo && Array.isArray(previo.citas)) {
@@ -283,36 +269,26 @@ export class HttpAgendaStorage implements IAgendaStorage {
       }
     } catch (_) {}
 
-    // 2. Filtrar cualquier cita o fiado que esté en la lista de eliminadas
     const eliminadas = this.getEliminadas();
     const fiadosEliminados = this.getFiadosEliminados();
     const datosLimpios: RespaldoCompleto = {
       ...datos,
       fechaRespaldo: new Date().toISOString(),
       citas: (datos.citas || []).filter((c) => c && c.id && !eliminadas.has(c.id)),
-      fiados: (datos.fiados || []).filter((f) => f && f.id && !fiadosEliminados.has(f.id)),
-      citasEliminadas: Array.from(eliminadas).slice(-500),
-      fiadosEliminados: Array.from(fiadosEliminados).slice(-500),
+      fiados: (datos.fiados || [])
+        .filter((f) => f && f.id && !fiadosEliminados.has(f.id))
+        .map((f) => normalizarFiado(f)),
+      citasEliminadas: Array.from(eliminadas).slice(-2000),
+      fiadosEliminados: Array.from(fiadosEliminados).slice(-2000),
     };
 
-    // 3. Guardar de inmediato en la memoria física del teléfono (0ms latencia)
+    // Marcar pendiente antes de red para no perder nada si la app se cierra a mitad del envío
+    this.setPendingSync(true);
     this.guardarEnLocalStorage(datosLimpios);
 
-    // 4. Enviar copia de seguridad al servidor
     const ok = await this.guardarEnServidor(datosLimpios);
-
-    if (!ok) {
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.setItem(PENDING_SYNC_KEY, 'true');
-        }
-      } catch (_) {}
-    } else {
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.removeItem(PENDING_SYNC_KEY);
-        }
-      } catch (_) {}
+    if (ok) {
+      this.setPendingSync(false);
     }
 
     return ok;
@@ -333,5 +309,4 @@ export class HttpAgendaStorage implements IAgendaStorage {
   }
 }
 
-// Instancia singleton inyectable
 export const defaultStorage = new HttpAgendaStorage();

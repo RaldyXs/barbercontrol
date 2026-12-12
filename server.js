@@ -1,19 +1,25 @@
 // Servidor de producción para BarberControl RD
-// Funciona en cualquier VPS, servidor local o nube con Node.js (sin dependencias adicionales)
+// Soporta PostgreSQL persistente (DATABASE_URL: Neon, Supabase, Render Postgres) y respaldo JSON atómico local.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+import { mergeAgendaPayloads, normalizarFiado } from './shared/agendaMerge.js';
+
+const { Pool } = pg;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = process.env.PORT || 3000;
 const DIST_DIR = path.join(__dirname, 'dist');
-const DATA_DIR = path.join(__dirname, 'server-data');
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.join(__dirname, 'server-data');
 const DB_FILE = path.join(DATA_DIR, 'agenda-db.json');
+const DATABASE_URL = process.env.DATABASE_URL ? process.env.DATABASE_URL.trim() : '';
 
-// Asegurar carpeta de datos en el servidor
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
@@ -30,18 +36,164 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json',
 };
 
-// Memoria en RAM para responder en 1ms a Cloudflare y no bloquear I/O
 let inMemoryAgenda = null;
-if (fs.existsSync(DB_FILE)) {
+let pool = null;
+let snapshotCounter = 0;
+
+function leerArchivoJSONLocal() {
+  if (!fs.existsSync(DB_FILE)) return null;
   try {
-    inMemoryAgenda = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
+    const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
+    if (parsed && !parsed.empty && Array.isArray(parsed.fiados)) {
+      parsed.fiados = parsed.fiados.map((f) => normalizarFiado(f));
+    }
+    return parsed;
   } catch (err) {
-    console.error('Error cargando base de datos inicial en memoria:', err);
+    console.error('Error cargando base de datos local:', err);
+    return null;
   }
 }
 
-const server = http.createServer((req, res) => {
-  // Manejo de CORS
+function guardarArchivoAtomico(data) {
+  const json = JSON.stringify(data, null, 2);
+  const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpFile, json, 'utf-8');
+  fs.renameSync(tmpFile, DB_FILE);
+}
+
+async function initPersistence() {
+  const archivoLocal = leerArchivoJSONLocal();
+
+  if (!DATABASE_URL) {
+    inMemoryAgenda = archivoLocal;
+    console.log('ℹ️ DATABASE_URL no configurada. Usando almacenamiento JSON local:', DB_FILE);
+    return;
+  }
+
+  try {
+    const isLocalHost =
+      DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1');
+    pool = new Pool({
+      connectionString: DATABASE_URL,
+      ssl: isLocalHost ? false : { rejectUnauthorized: false },
+      max: 5,
+      idleTimeoutMillis: 30000,
+    });
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS agenda_state (
+        id TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS agenda_snapshots (
+        id SERIAL PRIMARY KEY,
+        payload JSONB NOT NULL,
+        reason TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
+    const res = await pool.query(`SELECT payload FROM agenda_state WHERE id = 'main'`);
+    if (res.rows.length > 0 && res.rows[0].payload && !res.rows[0].payload.empty) {
+      const dbData = res.rows[0].payload;
+      if (Array.isArray(dbData.fiados)) {
+        dbData.fiados = dbData.fiados.map((f) => normalizarFiado(f));
+      }
+      inMemoryAgenda = dbData;
+      console.log(
+        `✅ PostgreSQL conectado: ${dbData.citas?.length || 0} citas, ${dbData.fiados?.length || 0} fiados cargados.`
+      );
+    } else if (archivoLocal && !archivoLocal.empty) {
+      // Sembrar PostgreSQL automáticamente en la primera conexión sin perder los datos existentes
+      await pool.query(
+        `INSERT INTO agenda_state (id, payload, updated_at)
+         VALUES ('main', $1::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [JSON.stringify(archivoLocal)]
+      );
+      await pool.query(
+        `INSERT INTO agenda_snapshots (payload, reason) VALUES ($1::jsonb, $2)`,
+        [JSON.stringify(archivoLocal), 'initial-seed']
+      );
+      inMemoryAgenda = archivoLocal;
+      console.log(
+        `✅ PostgreSQL sembrado desde archivo inicial: ${archivoLocal.citas?.length || 0} citas, ${archivoLocal.fiados?.length || 0} fiados.`
+      );
+    } else {
+      console.log('✅ PostgreSQL conectado (base de datos inicialmente vacía).');
+    }
+  } catch (err) {
+    console.error('❌ Error conectando PostgreSQL, manteniendo respaldo local:', err);
+    pool = null;
+    inMemoryAgenda = archivoLocal;
+  }
+}
+
+const initReady = initPersistence();
+
+// Cola secuencial de escritura para evitar condiciones de carrera entre POST simultáneos
+let writeQueue = Promise.resolve();
+
+function encolarEscritura(fn) {
+  const next = writeQueue.then(fn, fn);
+  writeQueue = next.catch(() => {});
+  return next;
+}
+
+async function obtenerEstadoActual() {
+  if (pool) {
+    try {
+      const res = await pool.query(`SELECT payload FROM agenda_state WHERE id = 'main'`);
+      if (res.rows.length > 0 && res.rows[0].payload && !res.rows[0].payload.empty) {
+        inMemoryAgenda = res.rows[0].payload;
+        return inMemoryAgenda;
+      }
+    } catch (err) {
+      console.error('Error leyendo desde PostgreSQL:', err);
+    }
+  }
+  return inMemoryAgenda || leerArchivoJSONLocal();
+}
+
+async function persistirEstadoSeguro(finalData) {
+  if (pool) {
+    await pool.query(
+      `INSERT INTO agenda_state (id, payload, updated_at)
+       VALUES ('main', $1::jsonb, NOW())
+       ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+      [JSON.stringify(finalData)]
+    );
+
+    snapshotCounter += 1;
+    // Guardar snapshot histórico cada 10 escrituras y conservar los últimos 30
+    if (snapshotCounter % 10 === 1) {
+      pool
+        .query(`INSERT INTO agenda_snapshots (payload, reason) VALUES ($1::jsonb, $2)`, [
+          JSON.stringify(finalData),
+          'auto-checkpoint',
+        ])
+        .then(() =>
+          pool.query(`
+            DELETE FROM agenda_snapshots
+            WHERE id NOT IN (
+              SELECT id FROM agenda_snapshots ORDER BY id DESC LIMIT 30
+            )
+          `)
+        )
+        .catch((err) => console.warn('Aviso guardando snapshot histórico:', err.message));
+    }
+  }
+
+  try {
+    guardarArchivoAtomico(finalData);
+  } catch (writeErr) {
+    console.error('Error guardando respaldo atómico en disco:', writeErr);
+    if (!pool) throw writeErr;
+  }
+}
+
+const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -54,30 +206,36 @@ const server = http.createServer((req, res) => {
 
   const urlPath = req.url.split('?')[0];
 
-  // ENDPOINT DE API: /api/agenda (Persistencia automática del barbero)
+  if (urlPath === '/api/health') {
+    await initReady;
+    const estado = inMemoryAgenda;
+    res.setHeader('Cache-Control', 'no-store');
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(
+      JSON.stringify({
+        ok: true,
+        persistence: pool ? 'postgres' : 'json-file',
+        citas: Array.isArray(estado?.citas) ? estado.citas.length : 0,
+        fiados: Array.isArray(estado?.fiados) ? estado.fiados.length : 0,
+        fechaRespaldo: estado?.fechaRespaldo || null,
+      })
+    );
+    return;
+  }
+
   if (urlPath === '/api/agenda') {
-    // Evitar que Safari o cualquier proxy cachee las respuestas de la API
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
 
     if (req.method === 'GET') {
-      res.setHeader('Content-Type', 'application/json');
-      if (inMemoryAgenda && !inMemoryAgenda.empty) {
+      await initReady;
+      const actual = await obtenerEstadoActual();
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      if (actual && !actual.empty) {
         res.writeHead(200);
-        res.end(JSON.stringify(inMemoryAgenda));
+        res.end(JSON.stringify(actual));
         return;
-      }
-      if (fs.existsSync(DB_FILE)) {
-        try {
-          const content = fs.readFileSync(DB_FILE, 'utf-8');
-          inMemoryAgenda = JSON.parse(content);
-          res.writeHead(200);
-          res.end(content);
-          return;
-        } catch (err) {
-          console.error('Error leyendo base de datos:', err);
-        }
       }
       res.writeHead(200);
       res.end(JSON.stringify({ empty: true }));
@@ -85,105 +243,38 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.method === 'POST') {
+      await initReady;
       let body = '';
       req.on('data', (chunk) => {
         body += chunk;
       });
       req.on('end', () => {
-        try {
-          const incoming = JSON.parse(body);
+        encolarEscritura(async () => {
+          try {
+            const incoming = JSON.parse(body);
+            if (!incoming || typeof incoming !== 'object' || incoming.reset === true) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ error: 'Payload inválido o acción no permitida' }));
+              return;
+            }
 
-          // Fusión atómica segura en memoria RAM (ultra rápida)
-          let finalData = incoming;
-          const existing = inMemoryAgenda || (fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, 'utf-8')) : null);
-          
-          if (existing && !existing.empty) {
-            // Combinar listas de eliminadas (tombstones)
-            const eliminadasSet = new Set([
-              ...(Array.isArray(existing.citasEliminadas) ? existing.citasEliminadas : []),
-              ...(Array.isArray(incoming.citasEliminadas) ? incoming.citasEliminadas : []),
-            ]);
+            const existing = await obtenerEstadoActual();
+            const finalData =
+              existing && !existing.empty
+                ? mergeAgendaPayloads(existing, incoming, { prefer: 'incoming' })
+                : mergeAgendaPayloads(null, incoming, { prefer: 'incoming' });
 
-            const fiadosEliminadosSet = new Set([
-              ...(Array.isArray(existing.fiadosEliminados) ? existing.fiadosEliminados : []),
-              ...(Array.isArray(incoming.fiadosEliminados) ? incoming.fiadosEliminados : []),
-            ]);
+            await persistirEstadoSeguro(finalData);
+            inMemoryAgenda = finalData;
 
-            // Mapa unificado de citas por ID
-            const citasMap = new Map();
-            (Array.isArray(existing.citas) ? existing.citas : []).forEach((c) => {
-              if (c && c.id && !eliminadasSet.has(c.id)) {
-                citasMap.set(c.id, c);
-              }
-            });
-            (Array.isArray(incoming.citas) ? incoming.citas : []).forEach((c) => {
-              if (c && c.id && !eliminadasSet.has(c.id)) {
-                if (!citasMap.has(c.id)) {
-                  citasMap.set(c.id, c);
-                } else {
-                  const prev = citasMap.get(c.id);
-                  const timePrev = prev?.creadoEn ? Date.parse(prev.creadoEn) : 0;
-                  const timeInc = c.creadoEn ? Date.parse(c.creadoEn) : 0;
-                  citasMap.set(c.id, timeInc >= timePrev ? c : prev);
-                }
-              }
-            });
-
-            // Mapa unificado de fiados por ID
-            const fiadosMap = new Map();
-            (Array.isArray(existing.fiados) ? existing.fiados : []).forEach((f) => {
-              if (f && f.id && !fiadosEliminadosSet.has(f.id)) fiadosMap.set(f.id, f);
-            });
-            (Array.isArray(incoming.fiados) ? incoming.fiados : []).forEach((f) => {
-              if (f && f.id && !fiadosEliminadosSet.has(f.id)) {
-                if (fiadosMap.has(f.id)) {
-                  const prevFiado = fiadosMap.get(f.id);
-                  // Si el fiado entrante no tiene movimientos pero el existente sí, preservarlos
-                  if (
-                    (!f.movimientos || f.movimientos.length === 0) &&
-                    Array.isArray(prevFiado.movimientos) &&
-                    prevFiado.movimientos.length > 0
-                  ) {
-                    f = { ...f, movimientos: prevFiado.movimientos };
-                  }
-                  // Preservar montoOriginalRD si no viene
-                  if (f.montoOriginalRD === undefined && prevFiado.montoOriginalRD !== undefined) {
-                    f = { ...f, montoOriginalRD: prevFiado.montoOriginalRD };
-                  }
-                }
-                fiadosMap.set(f.id, f);
-              }
-            });
-
-            finalData = {
-              version: incoming.version || existing.version || '1.0',
-              fechaRespaldo: new Date().toISOString(),
-              citas: Array.from(citasMap.values()),
-              servicios:
-                Array.isArray(incoming.servicios) && incoming.servicios.length > 0
-                  ? incoming.servicios
-                  : existing.servicios || [],
-              fiados: Array.from(fiadosMap.values()),
-              citasEliminadas: Array.from(eliminadasSet).slice(-500),
-              fiadosEliminados: Array.from(fiadosEliminadosSet).slice(-500),
-            };
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, timestamp: finalData.fechaRespaldo }));
+          } catch (err) {
+            console.error('Error procesando POST /api/agenda:', err);
+            res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'Error interno al guardar datos' }));
           }
-
-          // Actualizar memoria RAM inmediatamente
-          inMemoryAgenda = finalData;
-
-          // Responder a Cloudflare en 1 milisegundo
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, timestamp: new Date().toISOString() }));
-
-          // Persistir en disco en segundo plano de forma no bloqueante
-          fs.writeFile(DB_FILE, JSON.stringify(finalData, null, 2), 'utf-8', (writeErr) => {
-            if (writeErr) console.error('Error guardando en disco:', writeErr);
-          });
-        } catch (err) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Datos no válidos' }));
-        }
+        });
       });
       return;
     }
@@ -194,7 +285,6 @@ const server = http.createServer((req, res) => {
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      // Fallback a index.html para SPA
       filePath = path.join(DIST_DIR, 'index.html');
     }
 
@@ -208,7 +298,6 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      // Control de caché: index.html nunca debe cachearse permanentemente
       if (ext === '.html') {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.setHeader('Pragma', 'no-cache');
@@ -223,14 +312,13 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, '0.0.0.0', async () => {
+  await initReady;
   console.log('========================================================');
-  console.log(`💈 BarberControl RD está corriendo en tu servidor:`);
-  console.log(`👉 http://localhost:${PORT}`);
-  console.log(`👉 Base de datos automática en: ${DB_FILE}`);
+  console.log(`💈 BarberControl RD corriendo en puerto ${PORT}`);
+  console.log(`👉 Modo de persistencia: ${pool ? 'PostgreSQL (DATABASE_URL)' : `Archivo local (${DB_FILE})`}`);
   console.log('========================================================');
 
-  // Si se configuró SYNC_UPSTREAM, iniciar el demonio de sincronización continuo integrado
   const upstream = process.env.SYNC_UPSTREAM || process.env.RENDER_URL;
   if (upstream) {
     import('./scripts/sync-daemon.js').catch((err) => {
