@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "fechaRespaldo": "2026-12-12T16:38:48.336Z",
+  "fechaRespaldo": "2026-12-12T16:59:20.872Z",
   "citas": [
     {
       "clienteNombre": "Julio Tiburcio",
@@ -10,7 +10,7 @@
       "hora": "10:00",
       "duracionMinutos": 25,
       "precioCobradoRD": 300,
-      "estado": "pendiente",
+      "estado": "atendido",
       "notas": "Cerquillo",
       "esBloqueo": false,
       "id": "cita-1792214044694",
@@ -37,7 +37,7 @@
       "hora": "01:17",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792214249333",
       "creadoEn": "2026-10-17T05:17:29.333Z"
@@ -50,7 +50,7 @@
       "hora": "01:18",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792214292172",
       "creadoEn": "2026-10-17T05:18:12.172Z"
@@ -63,7 +63,7 @@
       "hora": "01:18",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792214314009",
       "creadoEn": "2026-10-17T05:18:34.009Z"
@@ -76,7 +76,7 @@
       "hora": "01:21",
       "duracionMinutos": 25,
       "precioCobradoRD": 300,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792214492466",
       "creadoEn": "2026-10-17T05:21:32.466Z"
@@ -89,7 +89,7 @@
       "hora": "01:22",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792214549891",
       "creadoEn": "2026-10-17T05:22:29.891Z"
@@ -102,7 +102,7 @@
       "hora": "11:44",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792251883502",
       "creadoEn": "2026-10-17T15:44:43.502Z"
@@ -115,7 +115,7 @@
       "hora": "12:33",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792254815363",
       "creadoEn": "2026-10-17T16:33:35.363Z"
@@ -128,7 +128,7 @@
       "hora": "18:56",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792277785726",
       "creadoEn": "2026-10-17T22:56:25.726Z"
@@ -141,7 +141,7 @@
       "hora": "23:13",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792293251404",
       "creadoEn": "2026-10-18T03:14:11.404Z"
@@ -247,7 +247,7 @@
       "hora": "09:20",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792502432296",
       "creadoEn": "2026-10-20T13:20:32.296Z"
@@ -260,7 +260,7 @@
       "hora": "09:20",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792502443633",
       "creadoEn": "2026-10-20T13:20:43.633Z"
@@ -286,7 +286,7 @@
       "hora": "09:21",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792502506590",
       "creadoEn": "2026-10-20T13:21:46.590Z"
@@ -351,7 +351,7 @@
       "hora": "18:19",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792621153452",
       "creadoEn": "2026-10-21T22:19:13.452Z"
@@ -390,7 +390,7 @@
       "hora": "10:08",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792678106413",
       "creadoEn": "2026-10-22T14:08:26.413Z"
@@ -494,7 +494,7 @@
       "hora": "08:45",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "en_atencion",
       "esBloqueo": false,
       "id": "cita-1792759533668",
       "creadoEn": "2026-10-23T12:45:33.668Z"
@@ -572,7 +572,7 @@
       "hora": "10:01",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1792764065818",
       "creadoEn": "2026-10-23T14:01:05.818Z"
@@ -611,7 +611,7 @@
       "hora": "17:23",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1792877044496",
       "creadoEn": "2026-10-24T21:24:04.496Z"
@@ -702,7 +702,7 @@
       "hora": "14:13",
       "duracionMinutos": 15,
       "precioCobradoRD": 350,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1792952016327",
       "creadoEn": "2026-10-25T18:13:36.327Z"
@@ -728,7 +728,7 @@
       "hora": "15:38",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1792957132675",
       "creadoEn": "2026-10-25T19:38:52.675Z"
@@ -754,7 +754,7 @@
       "hora": "10:07",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793196456095",
       "creadoEn": "2026-10-28T14:07:36.095Z"
@@ -767,7 +767,7 @@
       "hora": "10:07",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793196461552",
       "creadoEn": "2026-10-28T14:07:41.552Z"
@@ -780,7 +780,7 @@
       "hora": "10:07",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793196470273",
       "creadoEn": "2026-10-28T14:07:50.273Z"
@@ -819,7 +819,7 @@
       "hora": "10:32",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793284343216",
       "creadoEn": "2026-10-29T14:32:23.216Z"
@@ -832,7 +832,7 @@
       "hora": "10:33",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793284402669",
       "creadoEn": "2026-10-29T14:33:22.669Z"
@@ -858,7 +858,7 @@
       "hora": "14:27",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793298482910",
       "creadoEn": "2026-10-29T18:28:02.910Z"
@@ -884,7 +884,7 @@
       "hora": "14:28",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793298526138",
       "creadoEn": "2026-10-29T18:28:46.138Z"
@@ -897,7 +897,7 @@
       "hora": "16:45",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793306737690",
       "creadoEn": "2026-10-29T20:45:37.690Z"
@@ -910,7 +910,7 @@
       "hora": "16:45",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793306743875",
       "creadoEn": "2026-10-29T20:45:43.875Z"
@@ -923,7 +923,7 @@
       "hora": "17:51",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "en_atencion",
       "esBloqueo": false,
       "id": "cita-1793310705153",
       "creadoEn": "2026-10-29T21:51:45.153Z"
@@ -1001,7 +1001,7 @@
       "hora": "08:34",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793363665504",
       "creadoEn": "2026-10-30T12:34:25.504Z"
@@ -1027,7 +1027,7 @@
       "hora": "15:05",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793387162969",
       "creadoEn": "2026-10-30T19:06:02.969Z"
@@ -1040,7 +1040,7 @@
       "hora": "15:06",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793387167460",
       "creadoEn": "2026-10-30T19:06:07.460Z"
@@ -1053,7 +1053,7 @@
       "hora": "15:06",
       "duracionMinutos": 25,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793387186801",
       "creadoEn": "2026-10-30T19:06:26.801Z"
@@ -1079,7 +1079,7 @@
       "hora": "19:23",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793402638528",
       "creadoEn": "2026-10-30T23:23:58.528Z"
@@ -1118,7 +1118,7 @@
       "hora": "20:19",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793405945136",
       "creadoEn": "2026-10-31T00:19:05.136Z"
@@ -1326,7 +1326,7 @@
       "hora": "12:53",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "pendiente",
+      "estado": "atendido",
       "esBloqueo": false,
       "id": "cita-1793724803854",
       "creadoEn": "2026-11-03T16:53:23.854Z"
@@ -1443,7 +1443,7 @@
       "hora": "00:18",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793938735945",
       "creadoEn": "2026-11-06T04:18:55.950Z"
@@ -1469,7 +1469,7 @@
       "hora": "00:19",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793938772490",
       "creadoEn": "2026-11-06T04:19:32.490Z"
@@ -1482,7 +1482,7 @@
       "hora": "00:19",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793938779978",
       "creadoEn": "2026-11-06T04:19:39.978Z"
@@ -1534,7 +1534,7 @@
       "hora": "09:32",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793971958576",
       "creadoEn": "2026-11-06T13:32:38.576Z"
@@ -1547,7 +1547,7 @@
       "hora": "10:00",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1793973663673",
       "creadoEn": "2026-11-06T14:01:03.673Z"
@@ -1638,7 +1638,7 @@
       "hora": "10:14",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794060897414",
       "creadoEn": "2026-11-07T14:14:57.414Z"
@@ -1651,7 +1651,7 @@
       "hora": "10:14",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794060902723",
       "creadoEn": "2026-11-07T14:15:02.723Z"
@@ -1664,7 +1664,7 @@
       "hora": "10:16",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794060982567",
       "creadoEn": "2026-11-07T14:16:22.567Z"
@@ -1677,7 +1677,7 @@
       "hora": "10:16",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794061012537",
       "creadoEn": "2026-11-07T14:16:52.537Z"
@@ -1690,7 +1690,7 @@
       "hora": "16:22",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794082960955",
       "creadoEn": "2026-11-07T20:22:40.955Z"
@@ -1703,7 +1703,7 @@
       "hora": "16:22",
       "duracionMinutos": 15,
       "precioCobradoRD": 350,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794082983053",
       "creadoEn": "2026-11-07T20:23:03.053Z"
@@ -1742,7 +1742,7 @@
       "hora": "16:26",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794083188416",
       "creadoEn": "2026-11-07T20:26:28.416Z"
@@ -1755,7 +1755,7 @@
       "hora": "16:26",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794083193256",
       "creadoEn": "2026-11-07T20:26:33.256Z"
@@ -1768,7 +1768,7 @@
       "hora": "16:26",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794083202065",
       "creadoEn": "2026-11-07T20:26:42.065Z"
@@ -1781,7 +1781,7 @@
       "hora": "17:44",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794087893419",
       "creadoEn": "2026-11-07T21:44:53.419Z"
@@ -1807,7 +1807,7 @@
       "hora": "10:08",
       "duracionMinutos": 15,
       "precioCobradoRD": 350,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794146911612",
       "creadoEn": "2026-11-08T14:08:31.612Z"
@@ -1833,7 +1833,7 @@
       "hora": "10:09",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794146962335",
       "creadoEn": "2026-11-08T14:09:22.335Z"
@@ -1846,7 +1846,7 @@
       "hora": "15:27",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794166049733",
       "creadoEn": "2026-11-08T19:27:29.733Z"
@@ -1859,7 +1859,7 @@
       "hora": "16:36",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794170217086",
       "creadoEn": "2026-11-08T20:36:57.086Z"
@@ -1950,7 +1950,7 @@
       "hora": "08:50",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794574240278",
       "creadoEn": "2026-11-13T12:50:40.278Z"
@@ -1963,7 +1963,7 @@
       "hora": "08:50",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794574250220",
       "creadoEn": "2026-11-13T12:50:50.220Z"
@@ -1976,7 +1976,7 @@
       "hora": "08:50",
       "duracionMinutos": 25,
       "precioCobradoRD": 250,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794574274169",
       "creadoEn": "2026-11-13T12:51:14.169Z"
@@ -1989,7 +1989,7 @@
       "hora": "08:51",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794574288348",
       "creadoEn": "2026-11-13T12:51:28.348Z"
@@ -2002,7 +2002,7 @@
       "hora": "08:51",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794574299907",
       "creadoEn": "2026-11-13T12:51:39.907Z"
@@ -2015,7 +2015,7 @@
       "hora": "08:51",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794574310307",
       "creadoEn": "2026-11-13T12:51:50.307Z"
@@ -2080,7 +2080,7 @@
       "hora": "16:30",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794601817332",
       "creadoEn": "2026-11-13T20:30:17.332Z"
@@ -2093,7 +2093,7 @@
       "hora": "16:30",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794601828849",
       "creadoEn": "2026-11-13T20:30:28.849Z"
@@ -2106,7 +2106,7 @@
       "hora": "12:08",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794672518481",
       "creadoEn": "2026-11-14T16:08:38.481Z"
@@ -2119,7 +2119,7 @@
       "hora": "12:51",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794675087711",
       "creadoEn": "2026-11-14T16:51:27.711Z"
@@ -2132,7 +2132,7 @@
       "hora": "18:31",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794695506444",
       "creadoEn": "2026-11-14T22:31:46.444Z"
@@ -2145,7 +2145,7 @@
       "hora": "18:31",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794695515985",
       "creadoEn": "2026-11-14T22:31:55.985Z"
@@ -2171,7 +2171,7 @@
       "hora": "01:07",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794719286524",
       "creadoEn": "2026-11-15T05:08:06.524Z"
@@ -2210,7 +2210,7 @@
       "hora": "01:08",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794719346545",
       "creadoEn": "2026-11-15T05:09:06.545Z"
@@ -2223,7 +2223,7 @@
       "hora": "01:09",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794719364184",
       "creadoEn": "2026-11-15T05:09:24.184Z"
@@ -2275,7 +2275,7 @@
       "hora": "01:12",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794719577085",
       "creadoEn": "2026-11-15T05:12:57.085Z"
@@ -2288,7 +2288,7 @@
       "hora": "10:09",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1794751752292",
       "creadoEn": "2026-11-15T14:09:12.292Z"
@@ -2340,7 +2340,7 @@
       "hora": "19:35",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795131332214",
       "creadoEn": "2026-11-19T23:35:32.214Z"
@@ -2353,7 +2353,7 @@
       "hora": "19:35",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795131350657",
       "creadoEn": "2026-11-19T23:35:50.657Z"
@@ -2366,7 +2366,7 @@
       "hora": "19:36",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795131365807",
       "creadoEn": "2026-11-19T23:36:05.807Z"
@@ -2379,7 +2379,7 @@
       "hora": "19:36",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795131374642",
       "creadoEn": "2026-11-19T23:36:14.642Z"
@@ -2392,7 +2392,7 @@
       "hora": "19:36",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795131390732",
       "creadoEn": "2026-11-19T23:36:30.732Z"
@@ -2405,7 +2405,7 @@
       "hora": "19:36",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795131413054",
       "creadoEn": "2026-11-19T23:36:53.054Z"
@@ -2483,7 +2483,7 @@
       "hora": "00:29",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235399260",
       "creadoEn": "2026-11-21T04:29:59.260Z"
@@ -2496,7 +2496,7 @@
       "hora": "00:30",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235408212",
       "creadoEn": "2026-11-21T04:30:08.212Z"
@@ -2509,7 +2509,7 @@
       "hora": "00:30",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235415106",
       "creadoEn": "2026-11-21T04:30:15.106Z"
@@ -2522,7 +2522,7 @@
       "hora": "00:30",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235428702",
       "creadoEn": "2026-11-21T04:30:28.702Z"
@@ -2535,7 +2535,7 @@
       "hora": "00:31",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235483522",
       "creadoEn": "2026-11-21T04:31:23.522Z"
@@ -2548,7 +2548,7 @@
       "hora": "00:31",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235495155",
       "creadoEn": "2026-11-21T04:31:35.155Z"
@@ -2587,7 +2587,7 @@
       "hora": "00:32",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795235586580",
       "creadoEn": "2026-11-21T04:33:06.580Z"
@@ -2600,7 +2600,7 @@
       "hora": "00:47",
       "duracionMinutos": 20,
       "precioCobradoRD": 300,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795236435036",
       "creadoEn": "2026-11-21T04:47:15.036Z"
@@ -2613,7 +2613,7 @@
       "hora": "09:41",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795268516043",
       "creadoEn": "2026-11-21T13:41:56.043Z"
@@ -2626,7 +2626,7 @@
       "hora": "09:41",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795268524983",
       "creadoEn": "2026-11-21T13:42:04.983Z"
@@ -2639,7 +2639,7 @@
       "hora": "09:42",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795268557036",
       "creadoEn": "2026-11-21T13:42:37.036Z"
@@ -2652,7 +2652,7 @@
       "hora": "09:42",
       "duracionMinutos": 30,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795268562490",
       "creadoEn": "2026-11-21T13:42:42.490Z"
@@ -2665,7 +2665,7 @@
       "hora": "09:43",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795268613524",
       "creadoEn": "2026-11-21T13:43:33.524Z"
@@ -2678,7 +2678,7 @@
       "hora": "09:43",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795268625885",
       "creadoEn": "2026-11-21T13:43:45.885Z"
@@ -2704,7 +2704,7 @@
       "hora": "19:44",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795304662194",
       "creadoEn": "2026-11-21T23:44:22.194Z"
@@ -2717,7 +2717,7 @@
       "hora": "19:44",
       "duracionMinutos": 20,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795304670404",
       "creadoEn": "2026-11-21T23:44:30.404Z"
@@ -2730,7 +2730,7 @@
       "hora": "10:30",
       "duracionMinutos": 25,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795357836401",
       "creadoEn": "2026-11-22T14:30:36.401Z"
@@ -2743,7 +2743,7 @@
       "hora": "10:31",
       "duracionMinutos": 20,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795357884364",
       "creadoEn": "2026-11-22T14:31:24.364Z"
@@ -2756,7 +2756,7 @@
       "hora": "10:31",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795357894051",
       "creadoEn": "2026-11-22T14:31:34.051Z"
@@ -2808,7 +2808,7 @@
       "hora": "16:31",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "en_atencion",
       "esBloqueo": false,
       "id": "cita-1795379524981",
       "creadoEn": "2026-11-22T20:32:04.981Z"
@@ -2847,7 +2847,7 @@
       "hora": "08:44",
       "duracionMinutos": 20,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795869851641",
       "creadoEn": "2026-11-28T12:44:11.641Z"
@@ -2860,7 +2860,7 @@
       "hora": "08:44",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795869862088",
       "creadoEn": "2026-11-28T12:44:22.088Z"
@@ -2873,7 +2873,7 @@
       "hora": "08:44",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795869875653",
       "creadoEn": "2026-11-28T12:44:35.653Z"
@@ -2886,7 +2886,7 @@
       "hora": "08:44",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795869887267",
       "creadoEn": "2026-11-28T12:44:47.267Z"
@@ -2925,7 +2925,7 @@
       "hora": "08:46",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870018031",
       "creadoEn": "2026-11-28T12:46:58.031Z"
@@ -2938,7 +2938,7 @@
       "hora": "08:46",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870038650",
       "creadoEn": "2026-11-28T12:47:18.650Z"
@@ -2951,7 +2951,7 @@
       "hora": "08:47",
       "duracionMinutos": 30,
       "precioCobradoRD": 500,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870050385",
       "creadoEn": "2026-11-28T12:47:30.385Z"
@@ -2964,7 +2964,7 @@
       "hora": "08:47",
       "duracionMinutos": 20,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870057918",
       "creadoEn": "2026-11-28T12:47:37.918Z"
@@ -2977,7 +2977,7 @@
       "hora": "08:48",
       "duracionMinutos": 20,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870092287",
       "creadoEn": "2026-11-28T12:48:12.287Z"
@@ -2990,7 +2990,7 @@
       "hora": "08:48",
       "duracionMinutos": 20,
       "precioCobradoRD": 400,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870145195",
       "creadoEn": "2026-11-28T12:49:05.195Z"
@@ -3003,7 +3003,7 @@
       "hora": "08:49",
       "duracionMinutos": 30,
       "precioCobradoRD": 0,
-      "estado": "atendido",
+      "estado": "pendiente",
       "esBloqueo": false,
       "id": "cita-1795870174795",
       "creadoEn": "2026-11-28T12:49:34.795Z"
@@ -3052,21 +3052,21 @@
     {
       "id": "corte-clasico",
       "nombre": "Corte Clásico / Tradicional",
-      "precioRD": 400,
+      "precioRD": 500,
       "duracionMinutos": 30,
       "descripcion": "Tijera o máquina tradicional con acabado limpio de cuello."
     },
     {
       "id": "degradado-fade",
       "nombre": "Cerquillo /  Moderno",
-      "precioRD": 300,
+      "precioRD": 400,
       "duracionMinutos": 20,
       "descripcion": "Low, Mid o High fade con navaja y cerquillos perfilados."
     },
     {
       "id": "perfilado-barba",
       "nombre": "Cerquillo niño",
-      "precioRD": 250,
+      "precioRD": 300,
       "duracionMinutos": 25,
       "descripcion": "Rebaje, delineado a navaja, toalla caliente y aceites."
     },
@@ -3080,7 +3080,7 @@
     {
       "id": "corte-infantil",
       "nombre": "Corte Infantil (Niños)",
-      "precioRD": 300,
+      "precioRD": 400,
       "duracionMinutos": 25,
       "descripcion": "Corte para niños con paciencia y detalle."
     },
@@ -3090,24 +3090,72 @@
       "precioRD": 350,
       "duracionMinutos": 15,
       "descripcion": "Limpieza facial rápida y diseño de cejas a navaja."
+    },
+    {
+      "nombre": "Los pagó",
+      "precioRD": 0,
+      "duracionMinutos": 30,
+      "id": "srv-1792877419994"
+    },
+    {
+      "nombre": "Fiao",
+      "precioRD": 0,
+      "duracionMinutos": 30,
+      "id": "srv-1792940003244"
+    },
+    {
+      "nombre": "Completo",
+      "precioRD": 600,
+      "duracionMinutos": 30,
+      "id": "srv-1793379321207"
+    },
+    {
+      "nombre": "Cerquillo",
+      "precioRD": 2000,
+      "duracionMinutos": 30,
+      "id": "srv-1794060856425"
     }
   ],
   "fiados": [
     {
       "clienteNombre": "Chubi",
-      "montoRD": 1600,
+      "montoRD": 800,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-18",
       "saldado": false,
       "notas": "4 corte",
       "id": "fiado-1792302495405",
-      "montoOriginalRD": 2400,
+      "montoOriginalRD": 5500,
       "abonos": [
         {
           "id": "abono-1792773356655",
           "montoRD": 800,
           "fecha": "2026-10-23",
           "creadoEn": "2026-10-23T16:35:56.655Z"
+        },
+        {
+          "id": "abono-1792871527847",
+          "montoRD": 800,
+          "fecha": "2026-10-24",
+          "creadoEn": "2026-10-24T19:52:07.847Z"
+        },
+        {
+          "id": "abono-1793803850125",
+          "montoRD": 800,
+          "fecha": "2026-11-04",
+          "creadoEn": "2026-11-04T14:50:50.125Z"
+        },
+        {
+          "id": "abono-1795372429918",
+          "montoRD": 800,
+          "fecha": "2026-11-22",
+          "creadoEn": "2026-11-22T18:33:49.918Z"
+        },
+        {
+          "id": "abono-1796596614127",
+          "montoRD": 1500,
+          "fecha": "2026-12-06",
+          "creadoEn": "2026-12-06T22:36:54.127Z"
         }
       ],
       "movimientos": [
@@ -3133,17 +3181,102 @@
           "montoRD": 800,
           "fecha": "2026-10-23",
           "creadoEn": "2026-10-23T16:35:56.655Z"
+        },
+        {
+          "id": "abono-1792871527847",
+          "tipo": "abono",
+          "montoRD": 800,
+          "fecha": "2026-10-24",
+          "creadoEn": "2026-10-24T19:52:07.847Z"
+        },
+        {
+          "id": "cargo-1792939761559",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-25",
+          "creadoEn": "2026-10-25T14:49:21.559Z"
+        },
+        {
+          "id": "cargo-1793516522450",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-01",
+          "creadoEn": "2026-11-01T07:02:02.450Z"
+        },
+        {
+          "id": "abono-1793803850125",
+          "tipo": "abono",
+          "montoRD": 800,
+          "fecha": "2026-11-04",
+          "creadoEn": "2026-11-04T14:50:50.125Z"
+        },
+        {
+          "id": "cargo-1794146982064",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-08",
+          "creadoEn": "2026-11-08T14:09:42.063Z"
+        },
+        {
+          "id": "cargo-1794692354376",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-14",
+          "creadoEn": "2026-11-14T21:39:14.375Z"
+        },
+        {
+          "id": "abono-1795372429918",
+          "tipo": "abono",
+          "montoRD": 800,
+          "fecha": "2026-11-22",
+          "creadoEn": "2026-11-22T18:33:49.918Z"
+        },
+        {
+          "id": "cargo-1795372449387",
+          "tipo": "cargo",
+          "montoRD": 500,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-22",
+          "creadoEn": "2026-11-22T18:34:09.387Z"
+        },
+        {
+          "id": "cargo-1796165182758",
+          "tipo": "cargo",
+          "montoRD": 500,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-12-01",
+          "creadoEn": "2026-12-01T22:46:22.758Z"
+        },
+        {
+          "id": "cargo-1796596398914",
+          "tipo": "cargo",
+          "montoRD": 500,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-12-06",
+          "creadoEn": "2026-12-06T22:33:18.914Z"
+        },
+        {
+          "id": "abono-1796596614127",
+          "tipo": "abono",
+          "montoRD": 1500,
+          "fecha": "2026-12-06",
+          "creadoEn": "2026-12-06T22:36:54.127Z"
         }
-      ]
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Enyer",
-      "montoRD": 5150,
+      "montoRD": 4050,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-18",
       "saldado": false,
       "id": "fiado-1792341513415",
-      "montoOriginalRD": 5150,
+      "montoOriginalRD": 5550,
       "movimientos": [
         {
           "id": "cargo-enyer-1",
@@ -3160,18 +3293,41 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-18",
           "creadoEn": "2026-10-18T20:05:00.000Z"
+        },
+        {
+          "id": "cargo-1793310722943",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-29",
+          "creadoEn": "2026-10-29T21:52:02.942Z"
+        },
+        {
+          "id": "abono-1794573440279",
+          "tipo": "abono",
+          "montoRD": 1500,
+          "fecha": "2026-11-13",
+          "creadoEn": "2026-11-13T12:37:20.279Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1794573440279",
+          "montoRD": 1500,
+          "fecha": "2026-11-13",
+          "creadoEn": "2026-11-13T12:37:20.279Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Michell",
-      "montoRD": 2500,
+      "montoRD": 1900,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-18",
       "saldado": false,
       "id": "fiado-1792341537381",
-      "montoOriginalRD": 2500,
+      "montoOriginalRD": 3900,
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792341537381",
@@ -3180,18 +3336,73 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-18",
           "creadoEn": "2026-10-18T00:00:00.000Z"
+        },
+        {
+          "id": "cargo-1792957199020",
+          "tipo": "cargo",
+          "montoRD": 300,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-25",
+          "creadoEn": "2026-10-25T19:39:59.020Z"
+        },
+        {
+          "id": "cargo-1794083003465",
+          "tipo": "cargo",
+          "montoRD": 300,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-07",
+          "creadoEn": "2026-11-07T20:23:23.464Z"
+        },
+        {
+          "id": "cargo-1794682707763",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-14",
+          "creadoEn": "2026-11-14T18:58:27.762Z"
+        },
+        {
+          "id": "abono-1794883989114",
+          "tipo": "abono",
+          "montoRD": 2000,
+          "fecha": "2026-11-16",
+          "creadoEn": "2026-11-17T02:53:09.114Z"
+        },
+        {
+          "id": "cargo-1795970147618",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-29",
+          "creadoEn": "2026-11-29T16:35:47.618Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1794883989114",
+          "montoRD": 2000,
+          "fecha": "2026-11-16",
+          "creadoEn": "2026-11-17T02:53:09.114Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Cabezón",
-      "montoRD": 3550,
+      "montoRD": 5650,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-18",
       "saldado": false,
       "id": "fiado-1792341554530",
-      "montoOriginalRD": 3550,
+      "montoOriginalRD": 6450,
+      "abonos": [
+        {
+          "id": "abono-1793298555721",
+          "montoRD": 800,
+          "fecha": "2026-10-29",
+          "creadoEn": "2026-10-29T18:29:15.721Z"
+        }
+      ],
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792341554530",
@@ -3200,18 +3411,71 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-18",
           "creadoEn": "2026-10-18T00:00:00.000Z"
+        },
+        {
+          "id": "abono-1793298555721",
+          "tipo": "abono",
+          "montoRD": 800,
+          "fecha": "2026-10-29",
+          "creadoEn": "2026-10-29T18:29:15.721Z"
+        },
+        {
+          "id": "cargo-1793298570739",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-29",
+          "creadoEn": "2026-10-29T18:29:30.738Z"
+        },
+        {
+          "id": "cargo-1794521523331",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-12",
+          "creadoEn": "2026-11-12T22:12:03.331Z"
+        },
+        {
+          "id": "cargo-1795649750438",
+          "tipo": "cargo",
+          "montoRD": 900,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-25",
+          "creadoEn": "2026-11-25T23:35:50.438Z"
+        },
+        {
+          "id": "cargo-1796873332016",
+          "tipo": "cargo",
+          "montoRD": 1200,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-12-09",
+          "creadoEn": "2026-12-10T03:28:52.016Z"
         }
       ],
-      "abonos": []
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Fefo",
-      "montoRD": 1000,
+      "montoRD": 400,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-18",
       "saldado": false,
       "id": "fiado-1792341568238",
       "montoOriginalRD": 1000,
+      "abonos": [
+        {
+          "id": "abono-1794060821059",
+          "montoRD": 200,
+          "fecha": "2026-11-07",
+          "creadoEn": "2026-11-07T14:13:41.059Z"
+        },
+        {
+          "id": "abono-1795990285870",
+          "montoRD": 400,
+          "fecha": "2026-11-29",
+          "creadoEn": "2026-11-29T22:11:25.870Z"
+        }
+      ],
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792341568238",
@@ -3220,18 +3484,32 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-18",
           "creadoEn": "2026-10-18T00:00:00.000Z"
+        },
+        {
+          "id": "abono-1794060821059",
+          "tipo": "abono",
+          "montoRD": 200,
+          "fecha": "2026-11-07",
+          "creadoEn": "2026-11-07T14:13:41.059Z"
+        },
+        {
+          "id": "abono-1795990285870",
+          "tipo": "abono",
+          "montoRD": 400,
+          "fecha": "2026-11-29",
+          "creadoEn": "2026-11-29T22:11:25.870Z"
         }
       ],
-      "abonos": []
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Erick",
-      "montoRD": 1600,
+      "montoRD": 2400,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-18",
       "saldado": false,
       "id": "fiado-1792341680526",
-      "montoOriginalRD": 1600,
+      "montoOriginalRD": 3000,
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792341680526",
@@ -3240,18 +3518,57 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-18",
           "creadoEn": "2026-10-18T00:00:00.000Z"
+        },
+        {
+          "id": "cargo-1793284307020",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-29",
+          "creadoEn": "2026-10-29T14:31:47.020Z"
+        },
+        {
+          "id": "abono-1794185511448",
+          "tipo": "abono",
+          "montoRD": 600,
+          "fecha": "2026-11-08",
+          "creadoEn": "2026-11-09T00:51:51.448Z"
+        },
+        {
+          "id": "cargo-1795357991313",
+          "tipo": "cargo",
+          "montoRD": 500,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-22",
+          "creadoEn": "2026-11-22T14:33:11.312Z"
+        },
+        {
+          "id": "cargo-1796494397650",
+          "tipo": "cargo",
+          "montoRD": 500,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-12-05",
+          "creadoEn": "2026-12-05T18:13:17.650Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1794185511448",
+          "montoRD": 600,
+          "fecha": "2026-11-08",
+          "creadoEn": "2026-11-09T00:51:51.448Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Ezequiel",
-      "montoRD": 750,
+      "montoRD": 0,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-22",
-      "saldado": false,
+      "saldado": true,
       "id": "fiado-1792680820012",
-      "montoOriginalRD": 750,
+      "montoOriginalRD": 1100,
       "notas": "Sobre de miel",
       "movimientos": [
         {
@@ -3269,19 +3586,55 @@
           "concepto": "Sobre de miel",
           "fecha": "2026-10-22",
           "creadoEn": "2026-10-22T20:05:00.000Z"
+        },
+        {
+          "id": "cargo-1792871585787",
+          "tipo": "cargo",
+          "montoRD": 350,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-24",
+          "creadoEn": "2026-10-24T19:53:05.786Z"
+        },
+        {
+          "id": "abono-1792871607385",
+          "tipo": "abono",
+          "montoRD": 50,
+          "fecha": "2026-10-24",
+          "creadoEn": "2026-10-24T19:53:27.385Z"
+        },
+        {
+          "id": "abono-1792939783679",
+          "tipo": "abono",
+          "montoRD": 1050,
+          "fecha": "2026-10-25",
+          "creadoEn": "2026-10-25T14:49:43.679Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1792871607385",
+          "montoRD": 50,
+          "fecha": "2026-10-24",
+          "creadoEn": "2026-10-24T19:53:27.385Z"
+        },
+        {
+          "id": "abono-1792939783679",
+          "montoRD": 1050,
+          "fecha": "2026-10-25",
+          "creadoEn": "2026-10-25T14:49:43.679Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Chumacle",
-      "montoRD": 350,
+      "montoRD": 400,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-22",
       "saldado": false,
       "notas": "Sobre de miel",
       "id": "fiado-1792680907424",
-      "montoOriginalRD": 350,
+      "montoOriginalRD": 750,
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792680907424",
@@ -3291,18 +3644,41 @@
           "fecha": "2026-10-22",
           "creadoEn": "2026-10-22T00:00:00.000Z",
           "notas": "Sobre de miel"
+        },
+        {
+          "id": "cargo-1793516543291",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-01",
+          "creadoEn": "2026-11-01T07:02:23.291Z"
+        },
+        {
+          "id": "abono-1796165203983",
+          "tipo": "abono",
+          "montoRD": 350,
+          "fecha": "2026-12-01",
+          "creadoEn": "2026-12-01T22:46:43.983Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1796165203983",
+          "montoRD": 350,
+          "fecha": "2026-12-01",
+          "creadoEn": "2026-12-01T22:46:43.983Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Domingo",
-      "montoRD": 3350,
+      "montoRD": 4500,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-22",
       "saldado": false,
       "id": "fiado-1792681171697",
-      "montoOriginalRD": 3350,
+      "montoOriginalRD": 4800,
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792681171697",
@@ -3311,9 +3687,56 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-22",
           "creadoEn": "2026-10-22T00:00:00.000Z"
+        },
+        {
+          "id": "cargo-1793726787373",
+          "tipo": "cargo",
+          "montoRD": 300,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-03",
+          "creadoEn": "2026-11-03T17:26:27.373Z"
+        },
+        {
+          "id": "cargo-1793822020826",
+          "tipo": "cargo",
+          "montoRD": 350,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-04",
+          "creadoEn": "2026-11-04T19:53:40.824Z"
+        },
+        {
+          "id": "abono-1793887143916",
+          "tipo": "abono",
+          "montoRD": 300,
+          "fecha": "2026-11-05",
+          "creadoEn": "2026-11-05T13:59:03.916Z"
+        },
+        {
+          "id": "cargo-1793984846881",
+          "tipo": "cargo",
+          "montoRD": 100,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-06",
+          "creadoEn": "2026-11-06T17:07:26.881Z"
+        },
+        {
+          "id": "cargo-1796494456377",
+          "tipo": "cargo",
+          "montoRD": 700,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-12-05",
+          "creadoEn": "2026-12-05T18:14:16.377Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1793887143916",
+          "montoRD": 300,
+          "fecha": "2026-11-05",
+          "creadoEn": "2026-11-05T13:59:03.916Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Katiel",
@@ -3333,7 +3756,8 @@
           "creadoEn": "2026-10-22T00:00:00.000Z"
         }
       ],
-      "abonos": []
+      "abonos": [],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Chino",
@@ -3353,16 +3777,17 @@
           "creadoEn": "2026-10-22T00:00:00.000Z"
         }
       ],
-      "abonos": []
+      "abonos": [],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Nico",
-      "montoRD": 1500,
+      "montoRD": 500,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-22",
       "saldado": false,
       "id": "fiado-1792685021808",
-      "montoOriginalRD": 1500,
+      "montoOriginalRD": 2500,
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792685021808",
@@ -3371,18 +3796,49 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-22",
           "creadoEn": "2026-10-22T00:00:00.000Z"
+        },
+        {
+          "id": "cargo-1793726824060",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-03",
+          "creadoEn": "2026-11-03T17:27:04.060Z"
+        },
+        {
+          "id": "cargo-1795969995209",
+          "tipo": "cargo",
+          "montoRD": 600,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-29",
+          "creadoEn": "2026-11-29T16:33:15.208Z"
+        },
+        {
+          "id": "abono-1795970009302",
+          "tipo": "abono",
+          "montoRD": 2000,
+          "fecha": "2026-11-29",
+          "creadoEn": "2026-11-29T16:33:29.302Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1795970009302",
+          "montoRD": 2000,
+          "fecha": "2026-11-29",
+          "creadoEn": "2026-11-29T16:33:29.302Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Larry",
-      "montoRD": 1000,
+      "montoRD": 900,
       "concepto": "Corte de cabello",
       "fecha": "2026-10-23",
       "saldado": false,
       "id": "fiado-1792775468212",
-      "montoOriginalRD": 1000,
+      "montoOriginalRD": 1900,
       "movimientos": [
         {
           "id": "cargo-init-fiado-1792775468212",
@@ -3391,9 +3847,48 @@
           "concepto": "Corte de cabello",
           "fecha": "2026-10-23",
           "creadoEn": "2026-10-23T00:00:00.000Z"
+        },
+        {
+          "id": "cargo-1793223059287",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-10-28",
+          "creadoEn": "2026-10-28T21:30:59.287Z"
+        },
+        {
+          "id": "abono-1793223072844",
+          "tipo": "abono",
+          "montoRD": 1000,
+          "fecha": "2026-10-28",
+          "creadoEn": "2026-10-28T21:31:12.844Z"
+        },
+        {
+          "id": "cargo-1795044899846",
+          "tipo": "cargo",
+          "montoRD": 400,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-11-18",
+          "creadoEn": "2026-11-18T23:34:59.845Z"
+        },
+        {
+          "id": "cargo-1796165224431",
+          "tipo": "cargo",
+          "montoRD": 100,
+          "concepto": "Corte de cabello",
+          "fecha": "2026-12-01",
+          "creadoEn": "2026-12-01T22:47:04.431Z"
         }
       ],
-      "abonos": []
+      "abonos": [
+        {
+          "id": "abono-1793223072844",
+          "montoRD": 1000,
+          "fecha": "2026-10-28",
+          "creadoEn": "2026-10-28T21:31:12.844Z"
+        }
+      ],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Antoni",
@@ -3429,7 +3924,8 @@
           "creadoEn": "2026-10-30T05:15:55.027Z"
         }
       ],
-      "abonos": []
+      "abonos": [],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Bebe",
@@ -3449,7 +3945,8 @@
           "creadoEn": "2026-10-24T21:25:51.136Z"
         }
       ],
-      "abonos": []
+      "abonos": [],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Cristian",
@@ -3469,7 +3966,8 @@
           "creadoEn": "2026-10-24T21:25:57.705Z"
         }
       ],
-      "abonos": []
+      "abonos": [],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     },
     {
       "clienteNombre": "Amin",
@@ -3489,7 +3987,8 @@
           "creadoEn": "2026-10-25T19:41:04.571Z"
         }
       ],
-      "abonos": []
+      "abonos": [],
+      "actualizadoEn": "2026-12-10T23:59:25.930Z"
     }
   ],
   "citasEliminadas": [

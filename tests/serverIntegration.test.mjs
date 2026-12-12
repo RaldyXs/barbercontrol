@@ -48,8 +48,10 @@ test('server.js HTTP integration: health, UTF-8, stale payload immunity, valid p
     const agenda = await agendaResp.json();
     const cabezon = agenda.fiados.find((f) => f.clienteNombre === 'Cabezón');
     assert.ok(cabezon, 'Debe conservar acentos UTF-8 en Cabezón');
+    const chubiBefore = agenda.fiados.find((f) => f.id === 'fiado-1792302495405');
+    const ezequielBefore = agenda.fiados.find((f) => f.id === 'fiado-1792680820012');
 
-    // 2. Simular dispositivo obsoleto enviando Chubi viejo (sin movimientos) y Antoni sin pagar
+    // 2. Simular dispositivo obsoleto enviando Chubi viejo (sin movimientos), Antoni y Ezequiel sin pagar
     const stalePayload = {
       version: '1.0',
       fechaRespaldo: new Date().toISOString(),
@@ -72,6 +74,14 @@ test('server.js HTTP integration: health, UTF-8, stale payload immunity, valid p
           fecha: '2026-10-23',
           saldado: false,
         },
+        {
+          id: 'fiado-1792680820012',
+          clienteNombre: 'Ezequiel',
+          montoRD: 750,
+          concepto: 'Corte de cabello',
+          fecha: '2026-10-22',
+          saldado: false,
+        },
       ],
     };
 
@@ -85,11 +95,14 @@ test('server.js HTTP integration: health, UTF-8, stale payload immunity, valid p
     const afterStale = await (await fetch(`${BASE_URL}/api/agenda`)).json();
     const chubiAfter = afterStale.fiados.find((f) => f.id === 'fiado-1792302495405');
     const antoniAfter = afterStale.fiados.find((f) => f.id === 'fiado-1792788328811');
-    assert.equal(chubiAfter.montoRD, 1600);
-    assert.equal(chubiAfter.montoOriginalRD, 2400);
-    assert.equal(chubiAfter.abonos.length, 1);
-    assert.equal(chubiAfter.movimientos.length, 3);
+    const ezequielAfter = afterStale.fiados.find((f) => f.id === 'fiado-1792680820012');
+    assert.equal(chubiAfter.montoRD, chubiBefore.montoRD);
+    assert.equal(chubiAfter.montoOriginalRD, chubiBefore.montoOriginalRD);
+    assert.equal(chubiAfter.abonos.length, chubiBefore.abonos.length);
+    assert.equal(chubiAfter.movimientos.length, chubiBefore.movimientos.length);
     assert.equal(antoniAfter.saldado, true);
+    assert.equal(ezequielAfter.saldado, ezequielBefore.saldado);
+    assert.equal(ezequielAfter.montoRD, ezequielBefore.montoRD);
 
     // 3. Registrar un abono válido a Enyer (-1000) y confirmar recálculo
     const enyer = afterStale.fiados.find((f) => f.clienteNombre === 'Enyer');
@@ -124,9 +137,9 @@ test('server.js HTTP integration: health, UTF-8, stale payload immunity, valid p
 
     const afterAbono = await (await fetch(`${BASE_URL}/api/agenda`)).json();
     const enyerFinal = afterAbono.fiados.find((f) => f.clienteNombre === 'Enyer');
-    assert.equal(enyerFinal.montoRD, 4150);
-    assert.equal(enyerFinal.montoOriginalRD, 5150);
-    assert.equal(enyerFinal.abonos.length, 1);
+    assert.equal(enyerFinal.montoRD, enyer.montoRD - 1000);
+    assert.equal(enyerFinal.montoOriginalRD, enyer.montoOriginalRD);
+    assert.equal(enyerFinal.abonos.length, enyer.abonos.length + 1);
 
     // 4. Bloquear reset:true accidental desde navegador
     const resetResp = await fetch(`${BASE_URL}/api/agenda`, {
